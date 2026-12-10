@@ -82,14 +82,14 @@ svg .tb{fill:var(--fg);font-family:var(--mono);font-size:11px}
 .hs{cursor:pointer}
 .hs circle{fill:rgba(15,18,16,.85);stroke:#f2b544;stroke-width:6}
 .hs text{fill:#f2b544;font-family:var(--mono);font-size:32px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.hs:hover circle,.hs:focus-visible circle{fill:#f2b544}
-.hs:hover text,.hs:focus-visible text{fill:#0f1210}
+.hs:focus-visible circle{fill:#f2b544}
+.hs:focus-visible text{fill:#0f1210}
 .hs.on circle{fill:#f2b544} .hs.on text{fill:#0f1210}
 .hs:focus{outline:none}
 .acc rect{fill:rgba(15,18,16,.85);stroke:#6fd3c8;stroke-width:6}
 .acc text{fill:#6fd3c8}
-.acc:hover rect,.acc:focus-visible rect,.acc.on rect{fill:var(--cyan)}
-.acc:hover text,.acc:focus-visible text,.acc.on text{fill:var(--bg)}
+.acc:focus-visible rect,.acc.on rect{fill:var(--cyan)}
+.acc:focus-visible text,.acc.on text{fill:var(--bg)}
 .hide-acc .acc{display:none}
 .hide-num .hs:not(.acc){display:none}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.75rem;color:var(--dim)}
@@ -114,7 +114,7 @@ th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);verti
 th{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding-top:6px;padding-bottom:6px}
 td.n{font-family:var(--mono);color:var(--amber);width:2.5em;font-variant-numeric:tabular-nums}
 td.n.c{color:var(--cyan)}
-tr.row{cursor:pointer} tr.row:hover td{background:var(--hover)} tr.row.on td{background:var(--sel)}
+tr.row{cursor:pointer} tr.row.on td{background:var(--sel)}
 .sec-h{font-family:var(--mono);font-size:.75rem;color:var(--dim);padding:16px 14px 6px}
 .refs{padding:14px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;color:var(--dim)}
 .refs a{color:var(--cyan)}
@@ -158,6 +158,11 @@ tr.row{cursor:pointer} tr.row:hover td{background:var(--hover)} tr.row.on td{bac
   .main{display:contents}.stage{grid-column:1;grid-row:1 / span 3}.detail{grid-column:2;grid-row:1}
   #listhead{grid-column:2;grid-row:2}.list{grid-column:2;grid-row:3}}
 @media (max-width:860px){.main{display:contents}.stage{box-shadow:0 8px 12px -10px rgba(0,0,0,.3)}svg.cam{max-height:40vh}}
+/* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md): Hover nur mit Maus, Touch ≥ 44 px, QHD breiter */
+@media (hover:hover) and (pointer:fine){.hs:hover circle{fill:#f2b544}.hs:hover text{fill:#0f1210}.acc:hover rect{fill:var(--cyan)}.acc:hover text{fill:var(--bg)}tr.row:hover td{background:var(--hover)}}
+@media (pointer:coarse){.acc-btn{height:44px}.theme-toggle{width:44px;height:44px}summary.bar{min-height:44px}}
+@media (pointer:coarse) and (max-width:440px){.acc-btn{width:44px}}
+@media (min-width:1600px){html{font-size:17.5px}.wrap,.top-header-inner{max-width:1560px}}
 </style>
 </head>
 <body>
