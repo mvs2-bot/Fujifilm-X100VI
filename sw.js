@@ -1,8 +1,8 @@
 // X100VI Kamerakarte – Service Worker (offline-fähig, Aufbau wie Erste Hilfe)
 // Die Seite selbst kommt immer zuerst aus dem Netz, eine Versionsnummer muss dafür nicht erhöht werden.
 // Nur bei Änderungen an ASSETS (neue oder umbenannte Dateien) die Cache-Version erhöhen.
-const CACHE = 'x100vi-v2';
-const ASSETS = ['./', './index.html', './shared/ios-nav.js', './manifest.json', './icon.svg',
+const CACHE = 'x100vi-v3';
+const ASSETS = ['./', './index.html', '/shared/ios-nav.js', './manifest.json', './icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './img/oben-sw.jpg', './img/vorne-sw.jpg', './img/hinten-sw.jpg', './img/seite-sw.jpg', './img/unten-sw.jpg'];
 const NET_TIMEOUT = 3000; // so lange auf das Netz warten, danach die gespeicherte Seite zeigen
