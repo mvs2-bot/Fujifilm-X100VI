@@ -22,6 +22,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | `manifest.json`, `icon.svg`, `icons/` | PWA |
 
 ## Hinweise
+- Hash `#<ansicht>` oder `#<ansicht>-<nr>` (Position in `C` je Ansicht, ab 0): neue Elemente je Ansicht hinten anfügen, sonst zeigen alte Links woandershin. Suche `found()` über `C` und `A`.
 - Ab 861 px zweispaltig (Kamera-Bild `.stage` klebt links, Text rechts), darunter einspaltig mit klebendem Bild oben.
 
 ## Design

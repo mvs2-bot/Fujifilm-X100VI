@@ -4,6 +4,7 @@ Interaktive Karte aller Bedienelemente der Fujifilm X100VI (oben, vorne, hinten,
 
 **Live:** https://mvs2-bot.github.io/Fujifilm-X100VI/
 
+- **Suche** über alle Ansichten („ND“, „Fokus“, „Akku“), Pfeile zum Durchblättern, Links direkt auf ein Element (`#hinten-3`)
 - `index.html` – die komplette Seite (HTML, CSS, JS in einer Datei)
 - `img/` – Schwarz-Weiß-Zeichnungen nach eigenen Fotos der Kamera, ohne Metadaten
 - Inhalte geprüft gegen das [offizielle Fujifilm-Handbuch](https://fujifilm-dsc.com/en/manual/x100vi/); keine Fujifilm-Bilder eingebunden.

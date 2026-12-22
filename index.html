@@ -20,7 +20,7 @@
 <link rel="manifest" href="manifest.json">
 <script>
 // Darstellung gilt für alle Seiten (overall-theme), vor dem ersten Rendern setzen. Ohne Wahl folgt die Seite dem Gerät.
-(function(){var t=null;try{t=localStorage.getItem('overall-theme')||localStorage.getItem('dash-theme')}catch(e){}
+(function(){var t=null;try{t=localStorage.getItem('overall-theme');var d=localStorage.getItem('dash-theme');if(!t&&d)localStorage.setItem('overall-theme',t=d)}catch(e){}
 if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
 document.documentElement.setAttribute('data-theme',t)})();
 </script>
@@ -107,6 +107,16 @@ svg .tb{fill:var(--fg);font-family:var(--mono);font-size:11px}
 .src a{color:var(--cyan)}
 .list{padding:0 14px 14px}
 .tbl-wrap{overflow-x:auto}
+.find{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--body)}
+.find:focus-within{outline:2px solid var(--cyan);outline-offset:1px}
+.find svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}
+.find input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;color:var(--fg);font:inherit;font-size:16px}
+.where{display:block;font-size:.75rem;color:var(--dim)}
+.step{display:flex;gap:8px;margin-left:auto}
+.step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--body);color:var(--fg);display:grid;place-items:center;padding:0}
+.step svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dhead{display:flex;align-items:center;gap:10px}
+@media (pointer:coarse){.step button{width:44px;height:44px}}
 table{width:100%;border-collapse:collapse;font-size:.85rem;line-height:1.4}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding-top:6px;padding-bottom:6px}
@@ -197,7 +207,7 @@ tr.row{cursor:pointer} tr.row.on td{background:var(--sel)}
       <aside class="detail" id="detail" aria-live="polite"></aside>
     </div>
     <div class="sec-h" id="listhead"></div>
-    <div class="list"><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Element</th><th>Standard</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+    <div class="list"><label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="m15.3 15.3 4.2 4.2"/></svg><input type="search" id="q" placeholder="Taste, Rad oder Funktion suchen" aria-label="In allen Ansichten suchen" autocomplete="off" enterkeyhint="search"></label><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Element</th><th>Standard</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
   </section>
 
   <details class="term intro">
@@ -429,6 +439,17 @@ function sizeMarks(){
   svg.querySelectorAll(".mk").forEach(g=>g.setAttribute("transform","scale("+k.toFixed(2)+")"));
 }
 window.addEventListener("resize",sizeMarks);
+const NAMES={oben:"Oben",vorne:"Vorne",hinten:"Hinten",seite:"Seite",unten:"Unten"};
+const words=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let query="";
+// Suche über alle Ansichten: Treffer im Namen zuerst, dann in den Texten
+function found(){
+  const q=words(query).split(/\s+/).filter(Boolean), out=[], n={};
+  const add=(id,no,name,sub,text,acc)=>{ if(q.every(w=>words(name+" "+text).includes(w))) out.push({id,no,name,sub,acc,top:q.every(w=>words(name).includes(w))}) };
+  C.forEach(c=>{const i=n[c.v]=(n[c.v]??-1)+1; add(c.v+"-"+i,i+1,c.n,NAMES[c.v],[c.f,c.d,c.c,c.t].join(" "))});
+  Object.entries(A).forEach(([k,a])=>add("acc-"+k,AK[k],a.n,"Zubehör",[a.w,a.f,a.t].join(" "),true));
+  return out.sort((a,b)=>b.top-a.top);
+}
 function render(){
   const v=V[view];
   document.querySelectorAll(".tabbar button").forEach(b=>{if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -440,34 +461,53 @@ function render(){
   document.getElementById("listhead").textContent=`$ ls ./${view}  (${items.length} Elemente${showAcc?", "+v.acc.length+" Zubehör":""})`;
   let rows=items.map((c,i)=>`<tr class="row ${sel===view+"-"+i?"on":""}" data-id="${view}-${i}" tabindex="0"><td class="n">${i+1}</td><td>${esc(c.n)}</td><td>${esc(c.d)}</td></tr>`).join("");
   if(showAcc) rows+=v.acc.map(([k])=>`<tr class="row ${sel==="acc-"+k?"on":""}" data-id="acc-${k}" tabindex="0"><td class="n c">${AK[k]}</td><td>${esc(A[k].n)}</td><td>${esc(A[k].w)}</td></tr>`).join("");
+  if(query){ const hits=found();
+    document.getElementById("listhead").textContent=`$ grep "${query}"  (${hits.length} Treffer)`;
+    rows=hits.map(h=>`<tr class="row ${sel===h.id?"on":""}" data-id="${h.id}" tabindex="0"><td class="n ${h.acc?"c":""}">${h.no}</td><td colspan="2">${esc(h.name)}<span class="where">${h.sub}</span></td></tr>`).join("")||`<tr><td colspan="3">Nichts gefunden.</td></tr>`; }
   document.getElementById("tbody").innerHTML=rows;
   document.getElementById("tog-acc").setAttribute("aria-pressed",showAcc);
   document.getElementById("tog-num").setAttribute("aria-pressed",showNum);
   detail();
+}
+const ARROWS=`<div class="step"><button type="button" data-step="-1" aria-label="Vorheriges Element"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button><button type="button" data-step="1" aria-label="Nächstes Element"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button></div>`;
+// Durchblättern: alle Elemente der Ansicht, dann das sichtbare Zubehör
+function step(d){
+  const ids=C.filter(c=>c.v===view).map((c,i)=>view+"-"+i).concat(showAcc?V[view].acc.map(a=>"acc-"+a[0]):[]);
+  pick(ids[(ids.indexOf(sel)+d+ids.length)%ids.length]);
+  const b=document.querySelector(`[data-step="${d}"]`); if(b) b.focus({preventScroll:true});
 }
 function detail(){
   const el=document.getElementById("detail");
   if(!sel) sel=view+"-0";
   if(sel.startsWith("acc-")){
     const a=A[sel.slice(4)];
-    el.innerHTML=`<div class="prompt"><b>$</b> cat zubehoer/${sel.slice(4)}.md</div><h2 class="c"><span class="no">${AK[sel.slice(4)]}</span>${esc(a.n)}</h2>
+    el.innerHTML=`<div class="dhead"><div class="prompt"><b>$</b> cat zubehoer/${sel.slice(4)}.md</div>${ARROWS}</div><h2 class="c"><span class="no">${AK[sel.slice(4)]}</span>${esc(a.n)}</h2>
     <dl class="kv"><div><dt>Position</dt><dd>${esc(a.w)}</dd></div><div><dt>Wozu</dt><dd>${esc(a.f)}</dd></div><div class="tip"><dt>Praxistipp</dt><dd>${esc(a.t)}</dd></div></dl>`;
     return;
   }
   const [vv,i]=sel.split("-"); const c=C.filter(x=>x.v===vv)[+i];
-  el.innerHTML=`<div class="prompt"><b>$</b> man x100vi ${esc(c.k)}  <span>· Handbuch-Teil ${esc(c.k)}</span></div><h2><span class="no">${+i+1}</span>${esc(c.n)}</h2>
+  el.innerHTML=`<div class="dhead"><div class="prompt"><b>$</b> man x100vi ${esc(c.k)}  <span>· Handbuch-Teil ${esc(c.k)}</span></div>${ARROWS}</div><h2><span class="no">${+i+1}</span>${esc(c.n)}</h2>
   <dl class="kv"><div><dt>Funktion</dt><dd>${esc(c.f)}</dd></div><div><dt>Werkseinstellung</dt><dd>${esc(c.d)}</dd></div><div><dt>Anpassen</dt><dd>${esc(c.c)}</dd></div><div class="tip"><dt>Praxistipp</dt><dd>${esc(c.t)}</dd></div></dl>
   <div class="src">Quelle: <a href="https://fujifilm-dsc.com/en/manual/x100vi/about_this_camera/parts/" target="_blank" rel="noopener">Fujifilm X100VI Handbuch</a></div>`;
 }
-function pick(id){sel=id;render()}
+function pick(id){
+  const v=id.split("-")[0];
+  if(v==="acc"){ const k=id.slice(4); if(!showAcc){showAcc=true} if(!V[view].acc.some(a=>a[0]===k)) view=Object.keys(V).find(x=>V[x].acc.some(a=>a[0]===k))||view; }
+  else view=v;
+  sel=id; render();
+  history.replaceState(null,"","#"+(v==="acc"?view:id));   // Link zeigt direkt auf das Element
+}
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-id]"); if(t){pick(t.dataset.id);return}
-  const tab=e.target.closest(".tabbar button"); if(tab){if(location.hash.slice(1)!==tab.dataset.view)location.hash=tab.dataset.view;window.scrollTo(0,0)}
+  const t=e.target.closest("[data-id]"); if(t){pick(t.dataset.id); if(t.matches("tr")&&matchMedia("(max-width:860px)").matches)window.scrollTo(0,0); return}
+  const st=e.target.closest("[data-step]"); if(st){step(+st.dataset.step);return}
+  const tab=e.target.closest(".tabbar button"); if(tab){query=document.getElementById("q").value="";if(location.hash.slice(1)!==tab.dataset.view)location.hash=tab.dataset.view;else route();window.scrollTo(0,0)}
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.id){e.preventDefault();pick(e.target.dataset.id)}});
 document.getElementById("tog-num").addEventListener("click",()=>{showNum=!showNum;try{localStorage.setItem("x100vi-num",showNum?"1":"0")}catch(e){} render()});
 document.getElementById("tog-acc").addEventListener("click",()=>{showAcc=!showAcc;try{localStorage.setItem("x100vi-acc",showAcc?"1":"0")}catch(e){} if(!showAcc&&sel&&sel.startsWith("acc-"))sel=null;render()});
-function route(){const h=location.hash.slice(1);view=V[h]?h:"oben";sel=null;render()}
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value.trim();render()});
+function route(){const [h,i]=location.hash.slice(1).split("-");view=Object.hasOwn(V,h)?h:"oben";
+  sel=/^\d+$/.test(i||"")&&+i<C.filter(c=>c.v===view).length?view+"-"+i:null;render()}
 window.addEventListener("hashchange",route);route();
 </script>
 <script>
@@ -477,7 +517,7 @@ window.addEventListener("hashchange",route);route();
     const d=t==='dark';sun.style.display=d?'block':'none';moon.style.display=d?'none':'block';if(meta)meta.setAttribute('content',d?'#0f1210':'#f4f2ec')}
   apply(root.getAttribute('data-theme')==='dark'?'dark':'light',false);
   document.getElementById('themeToggle').addEventListener('click',()=>apply(root.getAttribute('data-theme')==='dark'?'light':'dark',true));
-  function own(){try{return localStorage.getItem('overall-theme')||localStorage.getItem('dash-theme')}catch(e){return null}}
+  function own(){try{return localStorage.getItem('overall-theme')}catch(e){return null}}
   if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(!own())apply(e.matches?'dark':'light',false)});
   window.addEventListener('storage',e=>{if(e.key==='overall-theme'&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue,false)});
 })();
