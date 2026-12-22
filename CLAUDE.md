@@ -23,6 +23,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 
 ## Hinweise
 - Hash `#<ansicht>` oder `#<ansicht>-<nr>` (Position in `C` je Ansicht, ab 0): neue Elemente je Ansicht hinten anfügen, sonst zeigen alte Links woandershin. Suche `found()` über `C` und `A`.
+- Eigene Notizen in `localStorage['x100vi-notizen']`, Schlüssel = Hash-Kennung (`oben-3`, `acc-uv`): auch deshalb Positionen nie verschieben. Rechner (`#rechner`) im eigenen Skriptblock.
 - Ab 861 px zweispaltig (Kamera-Bild `.stage` klebt links, Text rechts), darunter einspaltig mit klebendem Bild oben.
 
 ## Design

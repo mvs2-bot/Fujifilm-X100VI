@@ -5,6 +5,8 @@ Interaktive Karte aller Bedienelemente der Fujifilm X100VI (oben, vorne, hinten,
 **Live:** https://mvs2-bot.github.io/Fujifilm-X100VI/
 
 - **Suche** über alle Ansichten („ND“, „Fokus“, „Akku“), Pfeile zum Durchblättern, Links direkt auf ein Element (`#hinten-3`)
+- **Meine Einstellung**: eigene Notiz je Element (z. B. Tastenbelegung), nur auf dem Gerät, auch in Liste und Suche
+- **Rechner** für Schärfentiefe/hyperfokale Entfernung (23 mm) und Belichtungszeit mit ND-Filter samt Countdown
 - `index.html` – die komplette Seite (HTML, CSS, JS in einer Datei)
 - `img/` – Schwarz-Weiß-Zeichnungen nach eigenen Fotos der Kamera, ohne Metadaten
 - Inhalte geprüft gegen das [offizielle Fujifilm-Handbuch](https://fujifilm-dsc.com/en/manual/x100vi/); keine Fujifilm-Bilder eingebunden.

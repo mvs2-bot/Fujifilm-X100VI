@@ -120,10 +120,24 @@ svg .tb{fill:var(--fg);font-family:var(--mono);font-size:11px}
 table{width:100%;border-collapse:collapse;font-size:.85rem;line-height:1.4}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);padding-top:6px;padding-bottom:6px}
+th:nth-child(2){width:38%}td:not(.n){overflow-wrap:anywhere;hyphens:auto}
 td.n{font-family:var(--mono);color:var(--amber);width:2.5em;font-variant-numeric:tabular-nums}
 td.n.c{color:var(--cyan)}
 tr.row{cursor:pointer} tr.row.on td{background:var(--sel)}
 .sec-h{font-family:var(--mono);font-size:.75rem;color:var(--dim);padding:16px 14px 6px}
+.note{display:flex;flex-direction:column;gap:3px;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.note textarea,.cf select,.cf input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--body);color:var(--fg);font:inherit;font-size:16px;letter-spacing:0;text-transform:none;font-weight:400;resize:vertical}
+.own{display:block;font-size:.8rem;color:var(--cyan);overflow-wrap:anywhere;white-space:pre-line}.own:empty{display:none}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px 28px;padding:14px}
+.calc>div{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0}
+.calc h2{margin:0;font-size:1.05rem}
+.cf{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.cf label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--dim);min-width:0}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.9rem;cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--amber);margin:0}
+.res{display:flex;flex-wrap:wrap;gap:10px;margin:0;width:100%}.res div{flex:1 1 90px;background:var(--amber-soft);border-radius:11px;padding:10px 12px}
+.res dt{font-size:.75rem;color:var(--dim)}.res dd{margin:0;font-family:var(--mono);font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc-btn[hidden]{display:none}
+.calc .acc-btn{width:auto;padding:0 14px}
 .refs{padding:14px;display:flex;flex-direction:column;gap:8px;font-size:.85rem;color:var(--dim)}
 .refs a{color:var(--cyan)}
 .refs ul{margin:0;padding-left:18px}
@@ -208,6 +222,27 @@ tr.row{cursor:pointer} tr.row.on td{background:var(--sel)}
     </div>
     <div class="sec-h" id="listhead"></div>
     <div class="list"><label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="m15.3 15.3 4.2 4.2"/></svg><input type="search" id="q" placeholder="Taste, Rad oder Funktion suchen" aria-label="In allen Ansichten suchen" autocomplete="off" enterkeyhint="search"></label><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Element</th><th>Standard</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+  </section>
+
+  <section class="term" id="rechner">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="path">./rechner --unterwegs</span></div>
+    <div class="calc">
+      <div>
+        <h2>Schärfentiefe</h2>
+        <div class="cf"><label>Blende<select id="dofN"></select></label><label>Entfernung in m<input id="dofS" type="number" inputmode="decimal" min="0.1" step="any" value="3"></label></div>
+        <dl class="res" aria-live="polite"><div><dt>Scharf von</dt><dd id="dofNear">–</dd></div><div><dt>Scharf bis</dt><dd id="dofFar">–</dd></div><div><dt>Hyperfokal</dt><dd id="dofH">–</dd></div></dl>
+        <button type="button" class="acc-btn" id="dofBtn">Hyperfokal einstellen</button>
+        <p class="sub">Stellst du auf die hyperfokale Entfernung scharf, ist alles von der Hälfte davon bis unendlich scharf. Gerechnet mit 23 mm und 0,02 mm Zerstreuungskreis. Bei starkem Vergrößern wirkt der scharfe Bereich kleiner.</p>
+      </div>
+      <div>
+        <h2>ND-Filter und Langzeit</h2>
+        <div class="cf"><label>Zeit ohne Filter<select id="ndT"></select></label><label>Weiterer Filter<select id="ndX"><option value="0">keiner</option><option value="3">ND8 (3 Stufen)</option><option value="6">ND64 (6 Stufen)</option><option value="10">ND1000 (10 Stufen)</option></select></label></div>
+        <label class="ck"><input type="checkbox" id="ndIn" checked>Eingebauter ND-Filter (4 Stufen)</label>
+        <dl class="res" aria-live="polite"><div><dt>Zeit mit Filter</dt><dd id="ndOut">–</dd></div><div><dt>Lichtverlust</dt><dd id="ndStops">–</dd></div></dl>
+        <button type="button" class="acc-btn" id="ndGo" hidden>Countdown starten</button>
+        <p class="sub">Blende und ISO bleiben gleich. Bei langen Zeiten ein Stativ oder eine feste Auflage nehmen und mit Selbstauslöser arbeiten.</p>
+      </div>
+    </div>
   </section>
 
   <details class="term intro">
@@ -442,12 +477,20 @@ window.addEventListener("resize",sizeMarks);
 const NAMES={oben:"Oben",vorne:"Vorne",hinten:"Hinten",seite:"Seite",unten:"Unten"};
 const words=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let query="";
+// Eigene Notizen je Element (Schlüssel = Kennung im Link, z. B. "oben-3"), nur auf diesem Gerät
+let notes={}; try{const x=JSON.parse(localStorage.getItem("x100vi-notizen")); if(x&&typeof x==="object") notes=x}catch(e){}
+const note=id=>typeof notes[id]==="string"?notes[id]:"";
+const noteField=id=>`<label class="note">Meine Einstellung<textarea rows="2" maxlength="600" data-note="${id}" placeholder="z. B. belegt mit …">${esc(note(id))}</textarea></label>`;
+document.addEventListener("input",e=>{ const id=e.target.dataset&&e.target.dataset.note; if(!id) return;
+  const v=e.target.value.trim(); if(v) notes[id]=v; else delete notes[id];
+  try{localStorage.setItem("x100vi-notizen",JSON.stringify(notes))}catch(x){}
+  const o=document.querySelector(`tr[data-id="${id}"] .own`); if(o) o.textContent=v; });
 // Suche über alle Ansichten: Treffer im Namen zuerst, dann in den Texten
 function found(){
   const q=words(query).split(/\s+/).filter(Boolean), out=[], n={};
   const add=(id,no,name,sub,text,acc)=>{ if(q.every(w=>words(name+" "+text).includes(w))) out.push({id,no,name,sub,acc,top:q.every(w=>words(name).includes(w))}) };
-  C.forEach(c=>{const i=n[c.v]=(n[c.v]??-1)+1; add(c.v+"-"+i,i+1,c.n,NAMES[c.v],[c.f,c.d,c.c,c.t].join(" "))});
-  Object.entries(A).forEach(([k,a])=>add("acc-"+k,AK[k],a.n,"Zubehör",[a.w,a.f,a.t].join(" "),true));
+  C.forEach(c=>{const i=n[c.v]=(n[c.v]??-1)+1; add(c.v+"-"+i,i+1,c.n,NAMES[c.v],[c.f,c.d,c.c,c.t,note(c.v+"-"+i)].join(" "))});
+  Object.entries(A).forEach(([k,a])=>add("acc-"+k,AK[k],a.n,"Zubehör",[a.w,a.f,a.t,note("acc-"+k)].join(" "),true));
   return out.sort((a,b)=>b.top-a.top);
 }
 function render(){
@@ -459,11 +502,11 @@ function render(){
   document.getElementById("svgs").innerHTML=`<svg class="cam ${showAcc?"":"hide-acc"} ${showNum?"":"hide-num"}" viewBox="0 0 ${v.w||2000} ${v.h||1500}" role="img" aria-label="Foto X100VI ${view}"><image href="${v.img}" x="0" y="0" width="${v.w||2000}" height="${v.h||1500}"/>${hs}${ac}</svg>`;
   sizeMarks();
   document.getElementById("listhead").textContent=`$ ls ./${view}  (${items.length} Elemente${showAcc?", "+v.acc.length+" Zubehör":""})`;
-  let rows=items.map((c,i)=>`<tr class="row ${sel===view+"-"+i?"on":""}" data-id="${view}-${i}" tabindex="0"><td class="n">${i+1}</td><td>${esc(c.n)}</td><td>${esc(c.d)}</td></tr>`).join("");
-  if(showAcc) rows+=v.acc.map(([k])=>`<tr class="row ${sel==="acc-"+k?"on":""}" data-id="acc-${k}" tabindex="0"><td class="n c">${AK[k]}</td><td>${esc(A[k].n)}</td><td>${esc(A[k].w)}</td></tr>`).join("");
+  let rows=items.map((c,i)=>`<tr class="row ${sel===view+"-"+i?"on":""}" data-id="${view}-${i}" tabindex="0"><td class="n">${i+1}</td><td>${esc(c.n)}<span class="own">${esc(note(view+"-"+i))}</span></td><td>${esc(c.d)}</td></tr>`).join("");
+  if(showAcc) rows+=v.acc.map(([k])=>`<tr class="row ${sel==="acc-"+k?"on":""}" data-id="acc-${k}" tabindex="0"><td class="n c">${AK[k]}</td><td>${esc(A[k].n)}<span class="own">${esc(note("acc-"+k))}</span></td><td>${esc(A[k].w)}</td></tr>`).join("");
   if(query){ const hits=found();
     document.getElementById("listhead").textContent=`$ grep "${query}"  (${hits.length} Treffer)`;
-    rows=hits.map(h=>`<tr class="row ${sel===h.id?"on":""}" data-id="${h.id}" tabindex="0"><td class="n ${h.acc?"c":""}">${h.no}</td><td colspan="2">${esc(h.name)}<span class="where">${h.sub}</span></td></tr>`).join("")||`<tr><td colspan="3">Nichts gefunden.</td></tr>`; }
+    rows=hits.map(h=>`<tr class="row ${sel===h.id?"on":""}" data-id="${h.id}" tabindex="0"><td class="n ${h.acc?"c":""}">${h.no}</td><td colspan="2">${esc(h.name)}<span class="where">${h.sub}</span><span class="own">${esc(note(h.id))}</span></td></tr>`).join("")||`<tr><td colspan="3">Nichts gefunden.</td></tr>`; }
   document.getElementById("tbody").innerHTML=rows;
   document.getElementById("tog-acc").setAttribute("aria-pressed",showAcc);
   document.getElementById("tog-num").setAttribute("aria-pressed",showNum);
@@ -482,12 +525,12 @@ function detail(){
   if(sel.startsWith("acc-")){
     const a=A[sel.slice(4)];
     el.innerHTML=`<div class="dhead"><div class="prompt"><b>$</b> cat zubehoer/${sel.slice(4)}.md</div>${ARROWS}</div><h2 class="c"><span class="no">${AK[sel.slice(4)]}</span>${esc(a.n)}</h2>
-    <dl class="kv"><div><dt>Position</dt><dd>${esc(a.w)}</dd></div><div><dt>Wozu</dt><dd>${esc(a.f)}</dd></div><div class="tip"><dt>Praxistipp</dt><dd>${esc(a.t)}</dd></div></dl>`;
+    <dl class="kv"><div><dt>Position</dt><dd>${esc(a.w)}</dd></div><div><dt>Wozu</dt><dd>${esc(a.f)}</dd></div><div class="tip"><dt>Praxistipp</dt><dd>${esc(a.t)}</dd></div></dl>${noteField(sel)}`;
     return;
   }
   const [vv,i]=sel.split("-"); const c=C.filter(x=>x.v===vv)[+i];
   el.innerHTML=`<div class="dhead"><div class="prompt"><b>$</b> man x100vi ${esc(c.k)}  <span>· Handbuch-Teil ${esc(c.k)}</span></div>${ARROWS}</div><h2><span class="no">${+i+1}</span>${esc(c.n)}</h2>
-  <dl class="kv"><div><dt>Funktion</dt><dd>${esc(c.f)}</dd></div><div><dt>Werkseinstellung</dt><dd>${esc(c.d)}</dd></div><div><dt>Anpassen</dt><dd>${esc(c.c)}</dd></div><div class="tip"><dt>Praxistipp</dt><dd>${esc(c.t)}</dd></div></dl>
+  <dl class="kv"><div><dt>Funktion</dt><dd>${esc(c.f)}</dd></div><div><dt>Werkseinstellung</dt><dd>${esc(c.d)}</dd></div><div><dt>Anpassen</dt><dd>${esc(c.c)}</dd></div><div class="tip"><dt>Praxistipp</dt><dd>${esc(c.t)}</dd></div></dl>${noteField(sel)}
   <div class="src">Quelle: <a href="https://fujifilm-dsc.com/en/manual/x100vi/about_this_camera/parts/" target="_blank" rel="noopener">Fujifilm X100VI Handbuch</a></div>`;
 }
 function pick(id){
@@ -509,6 +552,45 @@ document.getElementById("q").addEventListener("input",e=>{query=e.target.value.t
 function route(){const [h,i]=location.hash.slice(1).split("-");view=Object.hasOwn(V,h)?h:"oben";
   sel=/^\d+$/.test(i||"")&&+i<C.filter(c=>c.v===view).length?view+"-"+i:null;render()}
 window.addEventListener("hashchange",route);route();
+</script>
+<script>
+// Rechner: Schärfentiefe (23 mm, APS-C) und Belichtungszeit mit ND-Filter
+(function(){
+  const $=id=>document.getElementById(id), F=23, COC=0.02;      // mm
+  const de=(v,n)=>v.toLocaleString("de-DE",{maximumFractionDigits:n});
+  const m=mm=>mm<1000?de(mm/10,0)+" cm":de(mm/1000,mm<10000?2:1)+" m";
+  [2,2.2,2.5,2.8,3.2,3.6,4,4.5,5,5.6,6.4,7.1,8,9,10,11,13,14,16].forEach(n=>$("dofN").add(new Option("f/"+de(n,1),n,n===8,n===8)));
+  const hyper=()=>F*F/($("dofN").value*COC)+F;
+  function dof(){
+    const H=hyper(), s=$("dofS").value*1000; $("dofH").textContent=m(H);
+    if(!(s>=100)){ $("dofNear").textContent=$("dofFar").textContent="–"; return }
+    $("dofNear").textContent=m(s*(H-F)/(H+s-2*F));
+    $("dofFar").textContent=s>=H*0.999?"unendlich":m(s*(H-F)/(H-s));
+  }
+  $("dofN").addEventListener("change",dof); $("dofS").addEventListener("input",dof);
+  $("dofBtn").addEventListener("click",()=>{$("dofS").value=(Math.ceil(hyper()/10)/100).toFixed(2);dof()});
+  dof();
+  // Zeiten in ganzen Blendenstufen; darüber verdoppelt sich 30 s weiter
+  const T=["1/4000","1/2000","1/1000","1/500","1/250","1/125","1/60","1/30","1/15","1/8","1/4","1/2","1","2","4","8","15","30"];
+  T.slice(0,16).forEach((t,i)=>$("ndT").add(new Option(t+" s",i,i===5,i===5)));
+  const secs=i=>i<T.length?(T[i].includes("/")?1/T[i].slice(2):+T[i]):30*2**(i-T.length+1);
+  const dur=s=>s<60?s+" s":s<3600?Math.floor(s/60)+" min"+(s%60?" "+s%60+" s":""):de(s/3600,1)+" h";
+  let timer=null, wake=null;
+  function stop(){ clearInterval(timer); timer=null; if(wake){wake.release().catch(()=>{});wake=null} $("ndGo").textContent="Countdown starten" }
+  function nd(){
+    stop(); const st=($("ndIn").checked?4:0)+ +$("ndX").value, i=+$("ndT").value+st;
+    $("ndOut").textContent=i<T.length?T[i]+" s":dur(secs(i)); $("ndStops").textContent=st===1?"1 Stufe":st+" Stufen"; $("ndGo").hidden=secs(i)<2;
+  }
+  ["ndT","ndX","ndIn"].forEach(id=>$(id).addEventListener("change",nd));
+  $("ndGo").addEventListener("click",async()=>{
+    if(timer){stop();return}
+    const end=Date.now()+secs(+$("ndT").value+($("ndIn").checked?4:0)+ +$("ndX").value)*1000;
+    const tick=()=>{const l=Math.ceil((end-Date.now())/1000); if(l<=0){stop();$("ndGo").textContent="Fertig, nochmal starten";if(navigator.vibrate)navigator.vibrate([200,100,200]);return} $("ndGo").textContent="Noch "+dur(l)+", abbrechen"};
+    timer=setInterval(tick,250); tick();
+    try{const w=await navigator.wakeLock.request("screen"); if(timer) wake=w; else w.release()}catch(e){}
+  });
+  nd();
+})();
 </script>
 <script>
 (function(){
