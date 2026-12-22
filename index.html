@@ -25,15 +25,13 @@ if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-schem
 document.documentElement.setAttribute('data-theme',t)})();
 </script>
 <title>X100VI Kamerakarte</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
 <style>
 /* Layout: Terminal-Fenster. Links die Kamera-Ansicht als SVG mit nummerierten Hotspots, rechts das Detail-Panel. Mobil gestapelt. */
 :root{
   --bg:#0f1210; --panel:#151a17; --line:#2a332d; --body:#1b211d; --metal:#3a443d;
   --fg:#d8e2da; --dim:#8a9a8f; --amber:#f2b544; --cyan:#6fd3c8; --red:#e56b5b;
-  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
-  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
   --hover:#1c231f; --sel:#222b25; --glass:rgba(15,18,16,.82); --bar:#1b211d; --amber-soft:rgba(242,181,68,.16);
   --border:rgba(255,255,255,.1); --text:var(--fg); --card:var(--panel); --card-hover:var(--hover); --accent:var(--amber);
   --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
